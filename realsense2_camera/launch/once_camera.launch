@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!--
+  Wrapper around realsense2_camera's rs_camera.launch, so the camera defaults
+  live in version control rather than in /opt/ros, where apt overwrites them on
+  the next realsense2_camera upgrade.
+
+  The sensor settings come from realsense2_camera/config/d415_preset.json — a
+  realsense-viewer export of the tuned D415 — loaded via json_file_path, so the
+  camera comes up with the same colours and stereo params every time. To retune:
+  adjust in realsense-viewer, export the settings over that file, commit the diff.
+
+  Every argument below is one upstream leaves unset; see the ONCE repo camera/UPSTREAM.md for
+  the table of what we pin and why. 1280x720 is the D415's native depth
+  resolution, and the resolution the preset was tuned at.
+-->
+<launch>
+  <arg name="json_file_path" default="$(dirname)/../config/d415_preset.json" />
+  <arg name="depth_width"  default="1280" />
+  <arg name="depth_height" default="720" />
+  <!-- Colour must be pinned, and fps too — the wrapper matches profiles on
+       width x height x fps, and with fps -1 the match fails and it silently
+       falls back to 640x480. -->
+  <arg name="color_width"  default="1280" />
+  <arg name="color_height" default="720" />
+  <arg name="color_fps"    default="30" />
+  <arg name="depth_fps"    default="30" />
+  <arg name="align_depth"  default="true" />
+  <arg name="filters"      default="pointcloud" />
+
+  <include file="$(find realsense2_camera)/launch/rs_camera.launch">
+    <arg name="json_file_path" value="$(arg json_file_path)" />
+    <arg name="depth_width"  value="$(arg depth_width)" />
+    <arg name="depth_height" value="$(arg depth_height)" />
+    <arg name="color_width"  value="$(arg color_width)" />
+    <arg name="color_height" value="$(arg color_height)" />
+    <arg name="color_fps"    value="$(arg color_fps)" />
+    <arg name="depth_fps"    value="$(arg depth_fps)" />
+    <arg name="align_depth"  value="$(arg align_depth)" />
+    <arg name="filters"      value="$(arg filters)" />
+  </include>
+</launch>

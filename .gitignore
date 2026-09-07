@@ -6,3 +6,9 @@
 .idea/
 .vs/
 *.json
+
+# ONCE: the tuned D415 preset is source, not a build artefact. The blanket
+# *.json above would silently swallow it, and a missing preset does not fail --
+# the camera just comes up with different colours and stereo params, which is
+# the hardest kind of problem to trace back to a gitignore rule.
+!realsense2_camera/config/d415_preset.json
